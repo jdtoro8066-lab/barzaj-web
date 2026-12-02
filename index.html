@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https: http://localhost:11434 http://127.0.0.1:11434; script-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https: http://localhost:11434 http://127.0.0.1:11434; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:">
 <title>Barzaj · El Octavo Nombre</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div class="brand"><i>✦</i><div><strong>Barzaj</strong><small>El Octavo Nombre</small></div></div><div class="actions"><button id="section" disabled>＋ Sección</button><button id="note" disabled>＋ Nota</button><button id="import" disabled class="accent">↑ Importar archivo</button><button id="delete-layer" disabled>Eliminar capa</button><button id="rotate-image" disabled title="Selecciona una imagen desbloqueada para cambiar su orientación">↻ Cambiar orientación</button><button id="ai-toggle">✦ IA</button><button id="image-toggle">Imágenes</button><button id="scenarios" disabled>Escenarios de Barzaj</button><button id="export-psb" disabled>Exportar PSB</button><button id="export-pdf" disabled>Descargar en PDF</button><button id="update" hidden>Buscar actualizaciones</button></div></header>
+<header><div class="brand"><i>✦</i><div><strong>Barzaj</strong><small>El Octavo Nombre</small></div></div><div class="actions"><button id="section" disabled>＋ Sección</button><button id="note" disabled>＋ Nota</button><button id="import" disabled class="accent">↑ Importar archivo</button><button id="delete-layer" disabled>Eliminar capa</button><button id="rotate-image" disabled title="Selecciona una imagen desbloqueada para cambiar su orientación">↻ Cambiar orientación</button><button id="ai-toggle">✦ IA</button><button id="image-toggle">Imágenes</button><button id="improve-image" disabled>Mejorar con IA</button><button id="scenarios" disabled>Escenarios de Barzaj</button><button id="export-psb" disabled>Exportar PSB</button><button id="export-pdf" disabled>Descargar en PDF</button><button id="update" hidden>Buscar actualizaciones</button></div></header>
 <main>
 <aside id="layer-list"><h2>Secciones</h2><div id="sections"></div><h2>Capas</h2><div id="layers"></div></aside>
 <div id="workspace" tabindex="0"><div id="world"></div><div id="empty"><span>✦</span><h1>Barzaj</h1><p>Crea una sección, escribe una nota o importa un archivo.</p></div><footer><button id="minus" aria-label="Alejar">−</button><button id="reset" title="Restablecer vista">100 %</button><button id="plus" aria-label="Acercar">＋</button><small>Arrastra el fondo para moverte · Rueda para zoom</small></footer></div>
@@ -41,6 +41,23 @@
 </div></aside>
 </main>
 <div id="status" role="status">Guardado en este navegador</div>
+<dialog id="improve-dialog" aria-labelledby="improve-title">
+  <h2 id="improve-title">Mejorar imagen con NextGenUp</h2>
+  <p id="improve-name"></p>
+  <label>Modo de mejora
+    <select id="improve-mode">
+      <option value="1">Mantener tamaño</option>
+      <option value="2">Ampliar 2×</option>
+      <option value="4">Ampliar 4×</option>
+    </select>
+  </label>
+  <p id="improve-progress" role="status">La imagen mejorada se añadirá como una capa nueva.</p>
+  <div class="row">
+    <button id="improve-run" class="accent">Aplicar mejora</button>
+    <button id="improve-close">Cerrar</button>
+  </div>
+</dialog>
+<script src="nextgenup.js"></script>
 <script src="browser.js"></script>
 <script src="vendor/ag-psd.js"></script>
 <script src="psb.js"></script>

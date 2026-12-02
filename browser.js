@@ -105,6 +105,7 @@ async function ask(settings, messages, image) {
 }
 
 window.desktop = {
+  'store-file': storeFile,
   load: () => transact('board', 'readonly', board => board.get('current')),
   save: state => {
     const snapshot = structuredClone(state);

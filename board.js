@@ -7,6 +7,7 @@ const defaults = {provider:'local',endpoint:'http://localhost:11434/v1',model:''
 const viewport = {x:0,y:0,zoom:1};
 const cache = new Map();
 let state = {items:[],settings:{...defaults}};
+let layerBeingDragged;
 let selected, drag, activePanel = null, plan;
 let messages = [];
 let undo = [];
@@ -121,6 +122,16 @@ function render() {
     const layer=node('div','','layer');
     const pick=button(item.name,()=>{select(item);center(item);});
     pick.className='pick'+(item.id===selected?' active':'');
+    if(item.kind==='file'&&!item.locked&&!item.hidden) {
+      pick.draggable=true;
+      pick.title='Arrastra esta capa al lienzo para moverla';
+      pick.addEventListener('dragstart',event=>{
+        layerBeingDragged=item.id;
+        event.dataTransfer.effectAllowed='move';
+        event.dataTransfer.setData('application/x-barzaj-layer',item.id);
+      });
+      pick.addEventListener('dragend',()=>{layerBeingDragged=undefined;});
+    }
     layer.append(pick,button(item.hidden?'○':'◉',()=>commit(()=>{item.hidden=!item.hidden;}),item.hidden?'Mostrar':'Ocultar'),
       button(item.locked?'🔒':'◇',()=>commit(()=>{item.locked=!item.locked;}),item.locked?'Desbloquear':'Bloquear'));
     $('layers').append(layer);
@@ -275,6 +286,24 @@ if(api) {
     e.preventDefault(); const rect=workspace.getBoundingClientRect();
     zoom(Math.exp(-e.deltaY*.0015),e.clientX-rect.left,e.clientY-rect.top);
   },{passive:false});
+  workspace.addEventListener('dragover',event=>{
+    if(!layerBeingDragged) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect='move';
+  });
+  workspace.addEventListener('drop',event=>{
+    if(!layerBeingDragged) return;
+    event.preventDefault();
+    const item=state.items.find(entry=>entry.id===layerBeingDragged);
+    layerBeingDragged=undefined;
+    if(!item||item.locked||item.hidden) return;
+    const rect=workspace.getBoundingClientRect();
+    commit(()=>{
+      item.x=(event.clientX-rect.left-viewport.x)/viewport.zoom-item.w/2;
+      item.y=(event.clientY-rect.top-viewport.y)/viewport.zoom-item.h/2;
+      selected=item.id;
+    });
+  });
   workspace.addEventListener('pointerdown',e=>{
     if(e.button!==0||e.target.closest('footer')) return;
     const element=e.target.closest('.item');
@@ -285,6 +314,7 @@ if(api) {
     const fresh=[...world.children].find(el=>el.dataset.id===item?.id);
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,item,fresh,resize,start:item?{...item}:{...viewport},before:item?JSON.stringify(state.items):null};
     workspace.setPointerCapture(e.pointerId);
+    if(item?.kind==='file'&&!resize) fresh?.classList.add('moving-image');
     workspace.classList.add('dragging');
   });
   workspace.addEventListener('pointermove',e=>{
@@ -306,11 +336,13 @@ if(api) {
       if(undo.length>40) undo.shift();
       save();
     }
+    drag?.fresh?.classList.remove('moving-image');
     drag=null;
     workspace.classList.remove('dragging');
   }
   workspace.addEventListener('pointerup',finishDrag);
   workspace.addEventListener('pointercancel',finishDrag);
+  workspace.addEventListener('lostpointercapture',finishDrag);
   document.addEventListener('keydown',e=>{
     if(e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
     if(e.key==='Delete'&&!e.ctrlKey&&!e.metaKey&&!e.altKey) {

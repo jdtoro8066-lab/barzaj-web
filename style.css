@@ -180,7 +180,12 @@ header .actions { flex-wrap:wrap;justify-content:flex-end; }
 }
 .item.joined .resize {
   opacity: 0;
+  pointer-events: none;
 }
 .item.joined.selected .resize {
   opacity: 1;
+  pointer-events: auto;
 }
+
+.item.moving-image { z-index: 1; cursor: grabbing; }
+.layer .pick[draggable="true"] { cursor: grab; }

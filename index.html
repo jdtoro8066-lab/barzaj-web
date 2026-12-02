@@ -46,12 +46,18 @@
   <p id="improve-name"></p>
   <label>Modo de mejora
     <select id="improve-mode">
-      <option value="1">Mantener tamaño</option>
-      <option value="2">Ampliar 2×</option>
-      <option value="4">Ampliar 4×</option>
+      <optgroup label="NextGenUp · Real-ESRGAN">
+        <option value="ai:1">Restaurar · mantener tamaño</option>
+        <option value="ai:2">Ampliar con IA · 2×</option>
+        <option value="ai:4">Ampliar con IA · 4×</option>
+      </optgroup>
+      <optgroup label="Escalado clásico con nitidez">
+        <option value="quality:2">Calidad · 2×</option>
+        <option value="quality:4">Calidad · 4×</option>
+      </optgroup>
     </select>
   </label>
-  <p id="improve-progress" role="status">La imagen mejorada se añadirá como una capa nueva.</p>
+  <p id="improve-progress" role="status">La mejora se aplica en la misma capa. Ctrl+Z restaura la imagen anterior.</p>
   <div class="row">
     <button id="improve-run" class="accent">Aplicar mejora</button>
     <button id="improve-close">Cerrar</button>

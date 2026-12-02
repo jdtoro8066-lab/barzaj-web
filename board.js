@@ -240,7 +240,7 @@ if(api) {
     sourceForImprovement=state.items.find(item=>item.id===selected && item.preview);
     if(!sourceForImprovement) return;
     $('improve-name').textContent=sourceForImprovement.name;
-    $('improve-progress').textContent='La imagen mejorada se añadirá como una capa nueva.';
+    $('improve-progress').textContent='La mejora se aplica en la misma capa. Ctrl+Z restaura la imagen anterior.';
     improveDialog.showModal();
   };
   improveClose.onclick=()=>improveDialog.close();
@@ -252,23 +252,26 @@ if(api) {
     if(!item || improveRun.disabled) return;
     const progress=$('improve-progress');
     const mode=$('improve-mode');
-    const factor=Number(mode.value);
+    const [method, scale]=mode.value.split(':');
+    const factor=Number(scale);
     improveRun.disabled=improveClose.disabled=mode.disabled=true;
-    progress.textContent='Cargando el modelo de NextGenUp…';
+    progress.textContent=method==='quality'?'Ampliando y ajustando la nitidez…':'Cargando el modelo de NextGenUp…';
     try {
       const original=await api['asset-blob'](item.asset);
-      const source=original.type.startsWith('image/') ? original : await api['asset-blob'](item.preview);
-      const png=await window.improveBarzajImage(source,factor,percent=>{
+      const isRaster=original.type.startsWith('image/');
+      const source=isRaster ? original : await api['asset-blob'](item.preview);
+      const png=await window.improveBarzajImage(source,method,factor,percent=>{
         progress.textContent='Procesando imagen · '+percent+' %';
       });
       const name=(item.original||item.name).replace(/\.[^.]+$/,'');
       const suffix=factor===1?'mejorada':factor+'x';
       const file=await api['store-file'](new File([png],name+'-'+suffix+'.png',{type:'image/png'}));
       commit(()=>{
-        const copy={...make('file'),name:file.name,original:file.name,asset:file.id,preview:file.preview,
-          x:item.x+item.w+24,y:item.y,w:item.w,h:item.h,rotation:item.rotation};
-        state.items.push(copy);
-        selected=copy.id;
+        item.preview=file.preview;
+        if(isRaster) {
+          item.asset=file.id;
+          item.original=file.name;
+        }
       });
       improveDialog.close();
     } catch(error) {

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https: http://localhost:11434 http://127.0.0.1:11434; script-src 'self'">
+<title>Barzaj · El Octavo Nombre</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand"><i>✦</i><div><strong>Barzaj</strong><small>El Octavo Nombre</small></div></div><div class="actions"><button id="section" disabled>＋ Sección</button><button id="note" disabled>＋ Nota</button><button id="import" disabled class="accent">↑ Importar archivo</button><button id="delete-layer" disabled>Eliminar capa</button><button id="ai-toggle">✦ IA</button><button id="image-toggle">Imágenes</button><button id="scenarios" disabled>Escenarios de Barzaj</button><button id="export-psb" disabled>Exportar PSB</button><button id="export-pdf" disabled>Descargar en PDF</button><button id="update" hidden>Buscar actualizaciones</button></div></header>
+<main>
+<aside id="layer-list"><h2>Secciones</h2><div id="sections"></div><h2>Capas</h2><div id="layers"></div></aside>
+<div id="workspace" tabindex="0"><div id="world"></div><div id="empty"><span>✦</span><h1>Barzaj</h1><p>Crea una sección, escribe una nota o importa un archivo.</p></div><footer><button id="minus" aria-label="Alejar">−</button><button id="reset" title="Restablecer vista">100 %</button><button id="plus" aria-label="Acercar">＋</button><small>Arrastra el fondo para moverte · Rueda para zoom</small></footer></div>
+<aside id="right" hidden><h2 id="panel-title">IA</h2><div id="inspector"></div>
+<div id="ai-panel"><label>Proveedor<select id="provider"><option value="local">Local</option><option value="openai">OpenAI</option><option value="gemini">Gemini</option><option value="custom">Otra API compatible</option></select></label>
+<label>URL base de la API<input id="endpoint" placeholder="http://localhost:11434/v1"></label>
+<p id="local-status" role="status"></p>
+<label>Modelo de chat<input id="model" placeholder="Nombre del modelo"></label>
+<label>Clave API (solo esta sesión)<input type="password" id="key" autocomplete="off"></label>
+<label><input id="include-board" type="checkbox" checked> Incluir tablero en la consulta</label>
+<p id="ai-progress" role="status"></p>
+<div id="chat" aria-live="polite"></div><textarea id="prompt" rows="3" placeholder="Pide mover una capa o conversa con el modelo"></textarea>
+<div class="row"><button id="send" class="accent">Enviar</button><button id="apply" hidden>Aplicar cambios</button></div>
+<div class="row"><button id="copy">Copiar tablero</button><button id="paste">Pegar acciones</button></div></div>
+<div id="image-panel" hidden>
+<div id="image-chat" aria-live="polite"></div>
+<label>Instrucción para la imagen<textarea id="image-prompt" rows="4" placeholder="Describe la imagen que quieres generar"></textarea></label>
+<div class="row"><button id="horde-generate" hidden class="accent">Generar gratis con AI Horde</button><button id="horde-cancel" hidden>Cancelar</button></div>
+<p id="horde-progress" hidden role="status">Sin cuenta. Tu instrucción se envía a la red pública de AI Horde.</p>
+<details hidden><summary>Google Flow</summary>
+<div class="row"><button id="flow-activate">Conectar Flow</button><button id="flow">Abrir Google Flow</button></div>
+<div class="row"><button id="flow-sync" aria-pressed="false">Recibir imágenes de Flow</button></div>
+<p id="flow-sync-state" role="status"></p>
+<p id="flow-help">Si aún no vinculaste un proyecto, pulsa Conectar Flow.</p>
+<button id="flow-generate" class="accent">Generar con Flow</button> <button id="flow-cancel" hidden>Cancelar espera</button>
+</details>
+<details><summary>Generar con otro proveedor</summary>
+<label>Modelo de imágenes<input id="imageModel" placeholder="Modelo compatible con b64_json"></label>
+<div class="row"><button id="reference" title="Envía la vista previa seleccionada al proveedor configurado en IA">Analizar referencia</button><button id="generate">Generar imagen</button></div></details>
+</div></aside>
+</main>
+<div id="status" role="status">Guardado en este navegador</div>
+<script src="browser.js"></script>
+<script src="vendor/ag-psd.js"></script>
+<script src="psb.js"></script>
+<script src="pdf.js"></script>
+<script src="board.js"></script>
+</body>
+</html>

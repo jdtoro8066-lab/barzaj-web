@@ -217,9 +217,13 @@ const { exportBarzajPsb, renderBarzajBoard } = (() => {
           left, top, hidden: item.hidden, canvas: frame });
       }
       if (source) {
-        const fit = Math.min(Math.max(1, w - 2) / source.width, Math.max(1, h - 42) / source.height);
-        const iw = item.joined ? w : Math.max(1, Math.round(source.width * fit));
-        const ih = item.joined ? h : Math.max(1, Math.round(source.height * fit));
+        const rotation = ((item.rotation || 0) % 360 + 360) % 360;
+        const quarter = rotation === 90 || rotation === 270;
+        const srcW = quarter ? source.height : source.width;
+        const srcH = quarter ? source.width : source.height;
+        const fit = Math.min(Math.max(1, w - 2) / srcW, Math.max(1, h - 42) / srcH);
+        const iw = item.joined ? w : Math.max(1, Math.round(srcW * fit));
+        const ih = item.joined ? h : Math.max(1, Math.round(srcH * fit));
         const x = left + Math.floor((w - iw) / 2);
         const y = item.joined ? top : top + Math.min(h - ih, 40 + Math.floor((h - 40 - ih) / 2));
         const placedX = item.joined ? item.x - bounds.left : x;
@@ -227,11 +231,29 @@ const { exportBarzajPsb, renderBarzajBoard } = (() => {
         const proxy = canvas(iw, ih);
         const ctx = proxy.getContext('2d', { willReadFrequently: collectLayers });
         ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(source.image, 0, 0, iw, ih);
+        if (rotation) {
+          ctx.translate(iw / 2, ih / 2);
+          ctx.rotate(rotation * Math.PI / 180);
+          const drawW = quarter ? ih : iw;
+          const drawH = quarter ? iw : ih;
+          ctx.drawImage(source.image, -drawW / 2, -drawH / 2, drawW, drawH);
+        } else {
+          ctx.drawImage(source.image, 0, 0, iw, ih);
+        }
         const layer = { name: item.name, left: x, top: y, canvas: proxy, hidden: item.hidden };
         if (collectLayers) {
+          const corners = [
+            [placedX, placedY],
+            [placedX + iw, placedY],
+            [placedX + iw, placedY + ih],
+            [placedX, placedY + ih]
+          ];
+          const shifted = rotation === 90 ? [corners[1], corners[2], corners[3], corners[0]]
+            : rotation === 180 ? [corners[2], corners[3], corners[0], corners[1]]
+            : rotation === 270 ? [corners[3], corners[0], corners[1], corners[2]]
+            : corners;
           layer.placedLayer = { id: source.file.id, type: 'raster', width: source.width, height: source.height,
-            transform: [placedX, placedY, placedX + iw, placedY, placedX + iw, placedY + ih, placedX, placedY + ih] };
+            transform: shifted.flat() };
           linkedFiles.push(source.file);
         }
         add(layer);

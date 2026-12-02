@@ -101,13 +101,17 @@ function render() {
     if(item.kind==='note') element.append(node('p',item.body || ''));
     if(item.kind==='file') {
       if(item.preview) {
+        const media=node('div','','media');
         const image=document.createElement('img');
         image.alt=item.name;
         image.loading='lazy';
+        const rotation=((item.rotation||0)%360+360)%360;
+        if(rotation) image.dataset.rotation=String(rotation);
         if(!cache.has(item.preview)) cache.set(item.preview,api['asset-url'](item.preview));
         cache.get(item.preview).then(url=>{image.src=url;}).catch(report);
-        image.onerror=()=>image.replaceWith(node('div','Vista previa no disponible','filetype'));
-        element.append(image);
+        image.onerror=()=>media.replaceWith(node('div','Vista previa no disponible','filetype'));
+        media.append(image);
+        element.append(media);
       } else element.append(node('div',item.original.split('.').pop().toUpperCase(),'filetype'));
     }
     if(!item.locked) element.append(node('div','','resize'));
@@ -131,10 +135,20 @@ function deleteLayer(item) {
     selected=null;
   });
 }
+function canRotate(item) {
+  return Boolean(item&&item.kind==='file'&&item.preview&&!item.locked);
+}
+function rotateLayer(item) {
+  if (!canRotate(item)) return;
+  const next=((item.rotation||0)+90)%360;
+  commit(()=>{item.rotation=next;});
+  status('Orientación de imagen: '+next+'°');
+}
 function inspector() {
   const item=state.items.find(item=>item.id===selected);
   $('right').hidden=!item&&!activePanel;
   $('delete-layer').disabled=!item||item.locked;
+  $('rotate-image').disabled=!canRotate(item);
   $('ai-toggle').setAttribute('aria-pressed',String(activePanel==='ai'));
   $('image-toggle').setAttribute('aria-pressed',String(activePanel==='image'));
   $('panel-title').textContent=activePanel==='image'?'Chat de imágenes':activePanel==='ai'?'IA':'Propiedades';
@@ -166,6 +180,9 @@ function inspector() {
   remove.disabled=item.locked;
   row.append(remove);
   if(item.kind==='file') {
+    const rotate=button('↻ Cambiar orientación',()=>rotateLayer(item),'Rotar imagen 90°');
+    rotate.disabled=!canRotate(item);
+    row.append(rotate);
     row.append(button('Descargar original',async()=>{if(await api.download(item.asset,item.original)) status('Original guardado.');}));
     const attach=button('Adjuntar vista previa',async()=>{
       const {files,errors}=await api.import(true);
@@ -203,6 +220,7 @@ if(api) {
   $('ai-toggle').onclick=()=>togglePanel('ai');
   $('image-toggle').onclick=()=>togglePanel('image');
   $('delete-layer').onclick=()=>deleteLayer(state.items.find(item=>item.id===selected));
+  $('rotate-image').onclick=()=>rotateLayer(state.items.find(item=>item.id===selected));
   $('minus').onclick=()=>zoom(1/1.2);
   $('plus').onclick=()=>zoom(1.2);
   $('reset').onclick=()=>{Object.assign(viewport,{x:0,y:0,zoom:1});camera();};

@@ -140,11 +140,43 @@ header .actions { flex-wrap:wrap;justify-content:flex-end; }
   border-radius: 0;
   background: transparent;
 }
-.item.joined img {
+.item .media {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 40px);
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+}
+.item.joined .media {
+  height: 100%;
+}
+.item .media img {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.item.joined .media img {
   object-fit: fill;
+}
+.item .media img[data-rotation="90"],
+.item .media img[data-rotation="270"] {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100cqh;
+  height: 100cqw;
+}
+.item .media img[data-rotation="90"] {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.item .media img[data-rotation="180"] {
+  transform: rotate(180deg);
+}
+.item .media img[data-rotation="270"] {
+  transform: translate(-50%, -50%) rotate(270deg);
 }
 .item.joined .resize {
   opacity: 0;
